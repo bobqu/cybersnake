@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="赛博贪吃蛇 — 一款拥有精美深色毛玻璃UI的网页版贪吃蛇游戏">
+  <title>赛博贪吃蛇 | CyberSnake</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 动态背景光球 -->
+  <div class="bg-orbs">
+    <div class="orb orb--cyan"></div>
+    <div class="orb orb--fuchsia"></div>
+  </div>
+
+  <!-- 提示消息 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ==================== 登录/注册视图 ==================== -->
+  <div id="auth-view">
+    <div class="glass-panel">
+      <h1 class="gradient-title">🐍 赛博贪吃蛇</h1>
+      <p class="subtitle">CyberSnake — 登录开始你的挑战</p>
+
+      <!-- 登录表单 -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">用户名</label>
+          <input type="text" id="login-username" class="form-input" placeholder="请输入用户名" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">密码</label>
+          <input type="password" id="login-password" class="form-input" placeholder="请输入密码" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="login-btn" class="btn-neon btn-neon--primary">登 录</button>
+        <p class="auth-switch">
+          还没有账号？<a id="show-register">立即注册</a>
+        </p>
+      </form>
+
+      <!-- 注册表单 -->
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label for="reg-username">用户名</label>
+          <input type="text" id="reg-username" class="form-input" placeholder="取一个独特的名字" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">密码</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="至少4个字符" autocomplete="new-password" required minlength="4">
+        </div>
+        <div class="form-group">
+          <label for="reg-password-confirm">确认密码</label>
+          <input type="password" id="reg-password-confirm" class="form-input" placeholder="再次输入密码" autocomplete="new-password" required minlength="4">
+        </div>
+        <button type="submit" id="register-btn" class="btn-neon btn-neon--primary">注 册</button>
+        <p class="auth-switch">
+          已有账号？<a id="show-login">返回登录</a>
+        </p>
+      </form>
+
+      <!-- 游客模式分隔线 -->
+      <div class="guest-divider">
+        <span>或者</span>
+      </div>
+      <button class="btn-neon btn-neon--secondary" id="guest-btn">🎮 游客模式体验</button>
+    </div>
+  </div>
+
+  <!-- ==================== 游戏主视图 ==================== -->
+  <div id="game-view">
+    <div class="glass-panel">
+      <!-- 顶部 -->
+      <div class="game-header">
+        <h1 class="gradient-title">🐍 赛博贪吃蛇</h1>
+        <div class="user-badge">
+          <div class="avatar" id="user-avatar">U</div>
+          <span class="username" id="user-display-name">用户</span>
+          <button class="btn-neon btn-neon--danger" id="logout-btn">退出</button>
+        </div>
+      </div>
+
+      <!-- 主体 -->
+      <div class="game-body">
+        <!-- 游戏画布 -->
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="660" height="660"></canvas>
+          <div class="game-status-overlay" id="game-status-overlay">
+            <span class="status-text" id="status-text">按「开始游戏」启动</span>
+          </div>
+        </div>
+
+        <!-- 侧边面板 -->
+        <div class="side-panel">
+          <!-- 当前分数 -->
+          <div class="info-card score-display">
+            <h3>当前分数</h3>
+            <div class="score-value" id="current-score">0</div>
+            <div class="score-label">SCORE</div>
+          </div>
+
+          <!-- 统计数据 -->
+          <div class="info-card">
+            <h3>我的数据</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value" id="stat-high-score">0</div>
+                <div class="stat-label">最高分</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="stat-total-games">0</div>
+                <div class="stat-label">总场次</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="stat-last-login">--</div>
+                <div class="stat-label">上次登录</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="stat-login-count">0</div>
+                <div class="stat-label">登录次数</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 历史记录 -->
+          <div class="info-card">
+            <h3>最近战绩</h3>
+            <ul class="history-list" id="history-list">
+              <li class="empty-history">暂无记录</li>
+            </ul>
+          </div>
+
+          <!-- 控制按钮 -->
+          <div class="game-controls">
+            <button class="btn-neon btn-neon--primary" id="start-btn">开始游戏</button>
+            <button class="btn-neon btn-neon--secondary" id="pause-btn" disabled>暂停</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 游戏结束弹窗 ==================== -->
+  <div class="overlay" id="gameover-overlay">
+    <div class="glass-panel gameover-panel">
+      <h2 class="gradient-title">游戏结束</h2>
+      <div class="gameover-score" id="gameover-score">0</div>
+      <div class="gameover-label">最终得分</div>
+      <div class="gameover-best" id="gameover-best"></div>
+      <div class="gameover-buttons">
+        <button class="btn-neon btn-neon--primary" id="restart-btn">再来一局</button>
+        <button class="btn-neon btn-neon--secondary" id="back-btn">返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 脚本 -->
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
